@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dino Ventures Video Player</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f9f9f9;
+  }
+
+  header {
+    padding: 12px;
+    background: #000;
+    color: #fff;
+    text-align: center;
+  }
+
+  .container {
+    padding: 12px;
+  }
+
+  .category {
+    margin-bottom: 20px;
+  }
+
+  .category h3 {
+    margin-bottom: 8px;
+  }
+
+  .video-card {
+    background: #fff;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  .video-card:hover {
+    background: #f0f0f0;
+  }
+
+  /* PLAYER */
+  .player {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    color: #fff;
+    z-index: 10;
+    overflow-y: auto;
+  }
+
+  .player iframe {
+    width: 100%;
+    height: 240px;
+    border: none;
+  }
+
+  .player-content {
+    padding: 12px;
+  }
+
+  .controls button {
+    margin-right: 8px;
+    padding: 6px 10px;
+  }
+
+  .related p {
+    padding: 6px;
+    cursor: pointer;
+  }
+
+  .related p:hover {
+    background: #222;
+  }
+
+  /* MINI PLAYER */
+  .mini-player {
+    display: none;
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    width: 200px;
+    background: #000;
+    color: #fff;
+    border-radius: 6px;
+    z-index: 20;
+  }
+
+  .mini-player iframe {
+    width: 100%;
+    height: 110px;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .mini-player .mini-content {
+    padding: 6px;
+    font-size: 12px;
+  }
+
+  .mini-player button {
+    width: 100%;
+    margin-top: 4px;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>Video Feed</h2>
+</header>
+
+<div class="container" id="home"></div>
+
+<!-- FULL PLAYER -->
+<div class="player" id="player">
+  <iframe id="playerFrame"></iframe>
+
+  <div class="player-content">
+    <h3 id="playerTitle"></h3>
+
+    <div class="controls">
+      <button onclick="minimize()">Minimize</button>
+      <button onclick="closePlayer()">Close</button>
+    </div>
+
+    <h4>Related Videos</h4>
+    <div class="related" id="related"></div>
+  </div>
+</div>
+
+<!-- MINI PLAYER -->
+<div class="mini-player" id="miniPlayer">
+  <iframe id="miniFrame"></iframe>
+  <div class="mini-content">
+    <div id="miniTitle"></div>
+    <button onclick="restore()">Open</button>
+    <button onclick="closeMini()">Close</button>
+  </div>
+</div>
+
+<script>
+const data = [
+  {
+    category: "Social Media AI",
+    videos: [
+      { title: "AI Motivational Reel Banao", id: "_HL7l_62bUc" },
+      { title: "Instagram Ka Naya AI Feature", id: "meVTqNn1P5A" }
+    ]
+  },
+  {
+    category: "AI Income",
+    videos: [
+      { title: "Yeh Free AI Tool Se Paise Kamao", id: "TpW3QxwADgE" },
+      { title: "AI Clone Se Paise Kamao", id: "Wi9cKN6Fg1E" }
+    ]
+  }
+];
+
+let currentVideo = null;
+let currentCategory = null;
+
+const home = document.getElementById("home");
+
+data.forEach(cat => {
+  const section = document.createElement("div");
+  section.className = "category";
+
+  section.innerHTML = `<h3>${cat.category}</h3>`;
+
+  cat.videos.forEach(v => {
+    const card = document.createElement("div");
+    card.className = "video-card";
+    card.textContent = v.title;
+    card.onclick = () => openPlayer(v, cat);
+    section.appendChild(card);
+  });
+
+  home.appendChild(section);
+});
+
+function openPlayer(video, category) {
+  currentVideo = video;
+  currentCategory = category;
+
+  document.getElementById("playerFrame").src =
+    `https://www.youtube.com/embed/${video.id}?autoplay=1`;
+
+  document.getElementById("playerTitle").innerText = video.title;
+  document.getElementById("player").style.display = "block";
+  document.getElementById("miniPlayer").style.display = "none";
+
+  renderRelated();
+}
+
+function renderRelated() {
+  const related = document.getElementById("related");
+  related.innerHTML = "";
+
+  currentCategory.videos.forEach(v => {
+    if (v.id !== currentVideo.id) {
+      const p = document.createElement("p");
+      p.textContent = v.title;
+      p.onclick = () => openPlayer(v, currentCategory);
+      related.appendChild(p);
+    }
+  });
+}
+
+function closePlayer() {
+  document.getElementById("player").style.display = "none";
+  document.getElementById("playerFrame").src = "";
+}
+
+function minimize() {
+  document.getElementById("miniFrame").src =
+    `https://www.youtube.com/embed/${currentVideo.id}?autoplay=1`;
+  document.getElementById("miniTitle").innerText = currentVideo.title;
+
+  document.getElementById("player").style.display = "none";
+  document.getElementById("miniPlayer").style.display = "block";
+}
+
+function restore() {
+  openPlayer(currentVideo, currentCategory);
+}
+
+function closeMini() {
+  document.getElementById("miniPlayer").style.display = "none";
+  document.getElementById("miniFrame").src = "";
+}
+</script>
+
+</body>
+</html>
